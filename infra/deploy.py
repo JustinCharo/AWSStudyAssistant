@@ -23,7 +23,11 @@ RESULTS_TABLE = f"{PREFIX}-results"
 ROLE_NAME = f"{PREFIX}-lambda-role"
 API_NAME = f"{PREFIX}-api"
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKEND = os.path.join(ROOT, "backend")
+BUILD = os.path.join(ROOT, "build")
+FRONTEND_CONFIG = os.path.join(ROOT, "frontend", "config.json")
+SHARED = ["common.py"]  # bundled into every Lambda
 
 # name -> (file, timeout, memory, pip packages)
 FUNCTIONS = {
@@ -159,7 +163,7 @@ def ensure_role(account_id):
 
 
 def install_packages(packages):
-    target = os.path.join(HERE, "build", "-".join(p.split("=")[0] for p in packages))
+    target = os.path.join(BUILD, "-".join(p.split("=")[0] for p in packages))
     if not os.path.isdir(target):
         log(f"installing {', '.join(packages)} for bundling...")
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--disable-pip-version-check",
@@ -170,8 +174,9 @@ def install_packages(packages):
 def zip_source(filename, packages):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        with open(os.path.join(HERE, "lambdas", filename), "rb") as f:
-            z.writestr("lambda_function.py", f.read())
+        z.write(os.path.join(BACKEND, filename), "lambda_function.py")
+        for shared in SHARED:
+            z.write(os.path.join(BACKEND, shared), shared)
         if packages:
             root = install_packages(packages)
             for folder, dirs, files in os.walk(root):
@@ -382,13 +387,14 @@ def main():
     log(f"deployed to stage '{STAGE}'")
 
     url = f"https://{api_id}.execute-api.{REGION}.amazonaws.com/{STAGE}"
-    with open(os.path.join(HERE, "api_url.txt"), "w") as f:
-        f.write(url + "\n")
+    with open(FRONTEND_CONFIG, "w") as f:
+        json.dump({"apiBaseUrl": url}, f, indent=2)
+        f.write("\n")
 
     print(f"\nDone. API base URL:\n  {url}\n")
     for method, path, _ in ROUTES:
         print(f"  {method:4} {url}{path}")
-    print("\nSaved to api_url.txt. Next: bash run_test.sh, then put the URL in frontend/js/config.js")
+    print("\nSaved to frontend/config.json (the frontend and tests read it). Next: bash tests/run_test.sh")
 
 
 if __name__ == "__main__":

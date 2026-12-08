@@ -1,24 +1,12 @@
 # GET /progress/{document_id}
-import json
 import os
-from decimal import Decimal
 
 import boto3
 from boto3.dynamodb.conditions import Key
 
+from common import respond
+
 results = boto3.resource("dynamodb").Table(os.environ["RESULTS_TABLE"])
-HEADERS = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
-
-
-def to_json(value):
-    # DynamoDB returns numbers as Decimal
-    if isinstance(value, Decimal):
-        return int(value) if value == value.to_integral_value() else float(value)
-    return str(value)
-
-
-def respond(code, body):
-    return {"statusCode": code, "headers": HEADERS, "body": json.dumps(body, default=to_json)}
 
 
 def lambda_handler(event, context):

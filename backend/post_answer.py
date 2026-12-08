@@ -3,15 +3,15 @@ import json
 import os
 import re
 import time
-from decimal import Decimal
 
 import boto3
+
+from common import respond
 
 ddb = boto3.resource("dynamodb")
 bedrock = boto3.client("bedrock-runtime")
 questions = ddb.Table(os.environ["QUESTIONS_TABLE"])
 results = ddb.Table(os.environ["RESULTS_TABLE"])
-HEADERS = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
 
 PROMPT = """You are grading a student's short answer.
 
@@ -23,17 +23,6 @@ Student answer: {student_answer}
 Score the student answer from 0 to 10 (integer) based on how completely and accurately
 it matches the correct answer. Respond with ONLY this JSON and nothing else:
 {{"score": <0-10>, "feedback": "<1-2 sentences>", "missed_concepts": ["<concept>", ...], "recommendation": "<1 sentence on what to review>"}}"""
-
-
-def to_json(value):
-    # DynamoDB returns numbers as Decimal
-    if isinstance(value, Decimal):
-        return int(value) if value == value.to_integral_value() else float(value)
-    return str(value)
-
-
-def respond(code, body):
-    return {"statusCode": code, "headers": HEADERS, "body": json.dumps(body, default=to_json)}
 
 
 def extract_json(text):

@@ -1,17 +1,19 @@
-// API base URL from deploy.py (also in api_url.txt)
-export const API_BASE_URL = "https://3nqxgl65qf.execute-api.us-east-2.amazonaws.com/prod";
+// API base URL comes from config.json, which infra/deploy.py writes after each deploy
+let configPromise;
 
-export const API_PLACEHOLDER = "YOUR_API_BASE_URL_HERE";
-
-export function apiUrl(path) {
-  if (!API_BASE_URL || API_BASE_URL === API_PLACEHOLDER) {
-    throw new Error("API is not configured. Set API_BASE_URL in js/config.js.");
+async function apiBaseUrl() {
+  configPromise ??= fetch("config.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}));
+  const { apiBaseUrl: url } = await configPromise;
+  if (!url) {
+    throw new Error("API is not configured. Run infra/deploy.py to write frontend/config.json.");
   }
-  return API_BASE_URL.replace(/\/+$/, "") + path;
+  return url.replace(/\/+$/, "");
 }
 
 export async function callApi(method, path, body) {
-  const response = await fetch(apiUrl(path), {
+  const response = await fetch((await apiBaseUrl()) + path, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,

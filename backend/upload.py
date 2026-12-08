@@ -12,17 +12,17 @@ import boto3
 from botocore.config import Config
 from pypdf import PdfReader
 
+from common import HIDDEN_FIELDS, respond
+
 table = boto3.resource("dynamodb").Table(os.environ["QUESTIONS_TABLE"])
 s3 = boto3.client("s3")
 # API Gateway times out at 29s
 bedrock = boto3.client("bedrock-runtime",
                        config=Config(read_timeout=24, connect_timeout=3, retries={"max_attempts": 1}))
 
-HEADERS = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
 NUM_QUESTIONS = 5
 MIN_QUESTIONS = 3
 MAX_PROMPT_CHARS = 30000
-HIDDEN_FIELDS = ("correct_answer", "source_quote")
 
 SYSTEM = ("You are an AI study assistant that writes short-answer practice questions from course "
           "notes. Output valid JSON only, with no markdown, code fences or text outside the JSON.")
@@ -37,17 +37,6 @@ Return ONLY this JSON:
 
 Course notes (each page starts with [Page N]):
 {notes}"""
-
-
-def to_json(value):
-    # DynamoDB returns numbers as Decimal
-    if isinstance(value, Decimal):
-        return int(value) if value == value.to_integral_value() else float(value)
-    return str(value)
-
-
-def respond(code, body):
-    return {"statusCode": code, "headers": HEADERS, "body": json.dumps(body, default=to_json)}
 
 
 def extract_pages(pdf_bytes):

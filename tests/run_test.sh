@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Usage: bash run_test.sh [pdf]
+# Usage: bash tests/run_test.sh [pdf]
 set -u
+# resolve a PDF given on the command line before changing folders
+if [ $# -ge 1 ]; then PDF="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; fi
 cd "$(dirname "$0")"
-
-PDF="${1:-sample_notes.pdf}"
+PDF="${PDF:-sample_notes.pdf}"
 REGION="us-east-2"
 
-if [ ! -f api_url.txt ]; then
-  echo "api_url.txt not found. Run deploy.py first:"
-  echo "  python3 deploy.py"
+CONFIG="../frontend/config.json"
+if [ ! -f "$CONFIG" ]; then
+  echo "$CONFIG not found. Run deploy.py first:"
+  echo "  python3 infra/deploy.py"
   exit 1
 fi
 if [ ! -f "$PDF" ]; then
@@ -17,7 +19,7 @@ if [ ! -f "$PDF" ]; then
 fi
 
 echo "=== StudyBot end-to-end test ==="
-echo "API: $(cat api_url.txt)"
+echo "API: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["apiBaseUrl"])' "$CONFIG")"
 echo "PDF: $PDF"
 
 # partial answer to show partial credit

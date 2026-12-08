@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "config.json")
 
 
 def call(method, url, body=None):
@@ -35,14 +35,14 @@ def call(method, url, body=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
-    ap.add_argument("--url", help="API base URL (default: read api_url.txt)")
+    ap.add_argument("--url", help="API base URL (default: read frontend/config.json)")
     ap.add_argument("--answer", default="I am not sure, but I think it has to do with the main idea of the section.")
     args = ap.parse_args()
 
     url = args.url
     if not url:
-        with open(os.path.join(HERE, "api_url.txt")) as f:
-            url = f.read().strip()
+        with open(CONFIG) as f:
+            url = json.load(f)["apiBaseUrl"]
     url = url.rstrip("/")
 
     with open(args.pdf, "rb") as f:
