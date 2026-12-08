@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Assistant</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Study Assistant</h1>
+    <p class="subtitle">Turn your course materials into practice questions.</p>
+  </header>
+
+  <main>
+    <!-- Upload view -->
+    <section id="view-upload" class="panel" aria-labelledby="upload-heading">
+      <h2 id="upload-heading">Upload your study material</h2>
+      <p class="instruction">Upload a PDF to generate five practice questions.</p>
+
+      <div class="upload-controls">
+        <input
+          type="file"
+          id="pdf-input"
+          accept="application/pdf,.pdf"
+          aria-label="Choose a PDF file"
+        />
+        <button type="button" id="generate-btn" class="btn" disabled>
+          Generate Questions
+        </button>
+      </div>
+
+      <p id="file-meta" class="file-meta" aria-live="polite"></p>
+      <p id="upload-status" class="status hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Questions view -->
+    <section id="view-questions" class="panel hidden" aria-labelledby="questions-heading">
+      <h2 id="questions-heading">Practice questions</h2>
+      <p class="instruction">Answer each question based on your uploaded material.</p>
+
+      <div id="question-list" class="question-list"></div>
+
+      <div class="actions">
+        <button type="button" id="submit-btn" class="btn" disabled>
+          Submit Answers
+        </button>
+      </div>
+      <p id="questions-status" class="status hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Results view -->
+    <section id="view-results" class="panel hidden" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+
+      <div id="overall-score" class="overall-score"></div>
+      <div id="result-list" class="result-list"></div>
+
+      <div class="actions">
+        <button type="button" id="reset-btn" class="btn btn-secondary">
+          Upload Another PDF
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

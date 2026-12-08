@@ -1,0 +1,9 @@
+﻿node_modules/
+.env
+studybot-aws/api_url.txt
+studybot-aws/build/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+.venv/
